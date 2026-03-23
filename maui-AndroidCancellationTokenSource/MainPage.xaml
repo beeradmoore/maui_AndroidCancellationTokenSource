@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="maui_AndroidCancellationTokenSource.MainPage"
+             xmlns:local="clr-namespace:maui_AndroidCancellationTokenSource"
+             x:DataType="local:MainPageModel">
+
+    <ScrollView>
+        <VerticalStackLayout Margin="16" Spacing="8">
+            <Button Text="Start request" Command="{Binding StartRequestCommand}" />
+            <Button Text="End request" Command="{Binding CancelRequestCommand}" />
+            <Button Text="Clear log" Command="{Binding ClearLogCommand}" />
+            <Label Text="{Binding LogText}" VerticalOptions="Center" />
+            
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
