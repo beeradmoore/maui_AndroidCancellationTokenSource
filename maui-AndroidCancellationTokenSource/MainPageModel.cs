@@ -39,19 +39,21 @@ public partial class MainPageModel : ObservableObject
         {
             Log($"StartRequestAsync - {requestNumber} - _cancellationTokenSource exists from previous request, cancelling");
             var oldCancellationTokenSource = _cancellationTokenSource;
-            _cancellationTokenSource = new CancellationTokenSource();
+            _cancellationTokenSource = null;
             await oldCancellationTokenSource.CancelAsync();
         }
-        else
-        {
-            _cancellationTokenSource = new CancellationTokenSource();
-        }
-        
-
+        _cancellationTokenSource = new CancellationTokenSource();
+        var currentCancellationTokenSource = _cancellationTokenSource;
         var cancellationToken = _cancellationTokenSource.Token;
         try
         {
             await _httpClient.GetAsync("https://httpbin.org/delay/2", cancellationToken);
+            
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+            
             Log($"StartRequestAsync - {requestNumber} - request successful");
         }
         catch (TaskCanceledException ex) when (cancellationToken.IsCancellationRequested)
@@ -66,8 +68,8 @@ public partial class MainPageModel : ObservableObject
         {
             // CancellationTokenSource MUST be disposed when we are done with it.
             Log($"StartRequestAsync - {requestNumber} - disposing of Disposing of CancellationTokenSource");
-            _cancellationTokenSource?.Dispose();
-            _cancellationTokenSource = null;
+            currentCancellationTokenSource?.Dispose();
+            currentCancellationTokenSource = null;
         }
         Log($"StartRequestAsync - {requestNumber} - ended");
     }
@@ -78,7 +80,16 @@ public partial class MainPageModel : ObservableObject
         Log("CancelRequestAsync started");
         if (_cancellationTokenSource is not null)
         {
-            await _cancellationTokenSource.CancelAsync();
+            try
+            {
+                await _cancellationTokenSource.CancelAsync();
+                _cancellationTokenSource.Dispose();
+                _cancellationTokenSource = null;
+            }
+            catch (Exception)
+            {
+                // NOOP
+            }
         }
         Log("CancelRequestAsync ended");
     }
